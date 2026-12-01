@@ -1,6 +1,6 @@
 [package]
 name = "agent-kitten"
-version = "4.2.10"
+version = "4.2.11"
 repository = "https://git.clowdertech.com/clowdertech/agent-kitten"
 edition = "2024"
 
