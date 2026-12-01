@@ -1,6 +1,9 @@
 use futures::StreamExt;
 use poise::CreateReply;
-use serenity::builder::{CreateEmbed, CreateEmbedAuthor, CreateEmbedFooter};
+use serenity::{
+    builder::{CreateEmbed, CreateEmbedAuthor, CreateEmbedFooter},
+    model::Timestamp,
+};
 
 use crate::{Context, Error};
 
@@ -32,7 +35,7 @@ pub async fn queue(ctx: Context<'_>) -> Result<(), Error> {
                     .unwrap_or_default(),
             ),
         )
-        .timestamp(chrono::Utc::now())
+        .timestamp(Timestamp::now())
         .footer(
             CreateEmbedFooter::new(ctx.author().display_name())
                 .icon_url(ctx.author().avatar_url().unwrap_or_default()),

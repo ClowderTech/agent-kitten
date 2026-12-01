@@ -1,6 +1,6 @@
 use ::serenity::all::VoiceState;
 use ::serenity::model::channel::MessageFlags;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use lavalink_rs::client::LavalinkClient;
 use lavalink_rs::model::events::Events;
 use lavalink_rs::node::NodeBuilder;
@@ -29,7 +29,7 @@ use utils::leveling::pretty_exp_gain;
 
 #[derive(Clone)]
 pub struct Data {
-    start_time: DateTime<Utc>,
+    start_time: Timestamp,
     // mongoclient: MongoClient,
     lavalink: LavalinkClient,
     system_stats: Arc<Mutex<System>>,
@@ -93,7 +93,7 @@ async fn main() {
                 .await;
 
                 Ok(Data {
-                    start_time: Utc::now(),
+                    start_time: Timestamp::now(),
                     // mongoclient: MongoClient::new(
                     //     raw_client,
                     //     _ready.user.display_name().to_string(),

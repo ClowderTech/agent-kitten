@@ -1,5 +1,5 @@
 // src/commands/level.rs
-use chrono::Utc;
+use ::serenity::model::Timestamp;
 use poise::Context;
 use poise::CreateReply;
 use poise::serenity_prelude as serenity;
@@ -105,7 +105,7 @@ pub async fn level(
         .field("Current Level", level.to_string(), true)
         .field("Current Experience", experience.to_string(), true)
         .field("EXP Needed for Next Level", exp_needed.to_string(), true)
-        .timestamp(Utc::now());
+        .timestamp(Timestamp::now());
     // Build and send an embed response
     ctx.send(CreateReply::default().embed(embed)).await?;
 
