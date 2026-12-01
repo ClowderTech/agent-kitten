@@ -1,5 +1,5 @@
 // src/commands/leaderboard.rs
-use chrono::Utc;
+use ::serenity::model::Timestamp;
 use poise::Context;
 use poise::CreateReply;
 use poise::serenity_prelude as serenity;
@@ -70,7 +70,7 @@ pub async fn leaderboard(ctx: Context<'_, Data, Error>) -> Result<(), Error> {
             .title("Leaderboard")
             .description(description)
             .colour(0x9a2d7d)
-            .timestamp(Utc::now());
+            .timestamp(Timestamp::now());
 
         // Reply with embed
         ctx.send(CreateReply::default().embed(embed)).await?;

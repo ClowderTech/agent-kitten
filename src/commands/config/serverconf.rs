@@ -1,4 +1,5 @@
 // src/commands/serverconf.rs
+use ::serenity::model::Timestamp;
 use poise::serenity_prelude as serenity;
 use poise::{Context, CreateReply};
 use sea_orm::{ActiveModelTrait, IntoActiveModel};
@@ -79,7 +80,7 @@ pub async fn set(
             let embed = CreateEmbed::default()
                 .title("Server Configuration Updated")
                 .colour(0x9a2d7d)
-                .timestamp(chrono::Utc::now())
+                .timestamp(Timestamp::now())
                 .field("Your Key", key, true)
                 .field("New Value", value, false);
 

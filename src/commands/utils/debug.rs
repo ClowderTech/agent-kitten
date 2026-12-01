@@ -1,11 +1,11 @@
 use crate::{Context, Error};
-use chrono::Utc;
+use ::serenity::model::Timestamp;
 use human_bytes::human_bytes;
 use poise::serenity_prelude as serenity;
 use serenity::builder::CreateEmbed;
 
 /// Convert milliseconds to the largest appropriate unit
-fn convert_millis_to_human_readable(millis: i64) -> String {
+fn convert_millis_to_human_readable(millis: i128) -> String {
     let units = [
         ("day", 24 * 60 * 60 * 1000),
         ("hour", 60 * 60 * 1000),
@@ -28,8 +28,8 @@ pub async fn debug(ctx: Context<'_>) -> Result<(), Error> {
     let latency_ms = ctx.ping().await;
 
     // Compute uptime
-    let now = Utc::now();
-    let uptime = (now - ctx.data().start_time).num_milliseconds();
+    let now = jiff::Timestamp::now();
+    let uptime = (now - ctx.data().start_time).as_millis();
     let uptime_str = convert_millis_to_human_readable(uptime);
 
     let mut sys = ctx.data().system_stats.lock().await;
@@ -50,7 +50,7 @@ pub async fn debug(ctx: Context<'_>) -> Result<(), Error> {
     let embed = CreateEmbed::default()
         .title("Debug Information")
         .color(0x9A2D7D)
-        .timestamp(Utc::now())
+        .timestamp(Timestamp::now())
         .field("Bot Latency", format!("{latency_ms:#?}"), true)
         .field("Bot Uptime", uptime_str, true)
         .field("Bot Version", env!("CARGO_PKG_VERSION"), true)

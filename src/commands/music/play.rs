@@ -5,6 +5,7 @@ use lavalink_rs::model::track::TrackLoadData;
 use lavalink_rs::player_context::TrackInQueue;
 use poise::CreateReply;
 use serenity::builder::{CreateEmbed, CreateEmbedAuthor, CreateEmbedFooter};
+use serenity::model::Timestamp;
 
 /// Play a song in the voice channel you are connected in.
 #[poise::command(slash_command, guild_only)]
@@ -80,7 +81,7 @@ pub async fn play(
                     .unwrap_or_default(),
             ),
         )
-        .timestamp(chrono::Utc::now())
+        .timestamp(Timestamp::now())
         .footer(
             CreateEmbedFooter::new(ctx.author().display_name())
                 .icon_url(ctx.author().avatar_url().unwrap_or_default()),
