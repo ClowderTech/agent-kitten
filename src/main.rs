@@ -26,6 +26,7 @@ use entity::server::{ActiveModel as ServerActiveModel, Entity as Server, Model a
 use sea_orm::ActiveValue::{NotSet, Set};
 use utils::config::get_nested_key;
 use utils::leveling::pretty_exp_gain;
+use utils::user::resolve_is_bot;
 
 #[derive(Clone)]
 pub struct Data {
@@ -184,30 +185,59 @@ async fn event_handler(
             }
         }
         serenity::FullEvent::VoiceStateUpdate { old, new } => {
-            let mut voice_states = USER_VOICE_STATES.lock().await;
-            if new.guild_id.is_some() && new.channel_id.is_some() {
-                voice_states.insert(new.user_id.get(), new.clone());
-            } else {
-                voice_states.remove(&new.user_id.get());
-                if new.user_id.eq(&framework.bot_id()) {
-                    let guild_id = old
-                        .as_ref()
-                        .expect("somehow old voice data doesn't exist")
-                        .guild_id
-                        .expect("somehow old voice data guild id doesn't exist");
+            let is_self = new.user_id == framework.bot_id();
+            let is_bot = match is_self {
+                true => true,
+                false => match resolve_is_bot(ctx, new.user_id).await {
+                    Some(bot) => bot,
+                    // Unknown whether this is a bot; don't risk granting one a level.
+                    None => return Ok(()),
+                },
+            };
 
-                    let manager = songbird::get(ctx)
-                        .await
-                        .expect("SongBird would not work for some reason")
-                        .clone();
-                    let lava_client = data.lavalink.clone();
+            // D — another bot moved. Nothing to track, nothing to tear down.
+            if is_bot && !is_self {
+                return Ok(());
+            }
 
-                    lava_client.delete_player(guild_id.get()).await?;
+            // The only reliable "left voice" signal (guild_id is not it).
+            let left_vc = new.channel_id.is_none();
 
-                    if manager.get(guild_id).is_some() {
-                        manager.remove(guild_id).await?;
-                    }
+            // A — we left voice: tear the session down.
+            if is_self {
+                if !left_vc {
+                    return Ok(());
                 }
+
+                let Some(guild_id) = new
+                    .guild_id
+                    .or_else(|| old.as_ref().and_then(|o| o.guild_id))
+                else {
+                    return Ok(());
+                };
+
+                let Some(manager) = songbird::get(ctx).await else {
+                    return Ok(());
+                };
+                let manager = manager.clone();
+
+                // Disconnect first, and never let one failure skip the other:
+                // a dead Lavalink must not leave us stranded in voice.
+                if let Err(e) = manager.remove(guild_id).await {
+                    println!("failed to disconnect from {guild_id}: {e}");
+                }
+                if let Err(e) = data.lavalink.delete_player(guild_id.get()).await {
+                    println!("failed to delete lavalink player for {guild_id}: {e}");
+                }
+                return Ok(());
+            }
+
+            // B / C — a human joined or left. `left_vc` is the entire decision.
+            let mut voice_states = USER_VOICE_STATES.lock().await;
+            if left_vc {
+                voice_states.remove(&new.user_id.get());
+            } else {
+                voice_states.insert(new.user_id.get(), new.clone());
             }
         }
         serenity::FullEvent::Message { new_message } => {
