@@ -81,6 +81,8 @@ pub mod utils {
     pub mod music;
     #[path = "textgen.rs"]
     pub mod textgen;
+    #[path = "user.rs"]
+    pub mod user;
 }
 
 pub fn all_commands() -> Vec<poise::Command<crate::Data, crate::Error>> {
